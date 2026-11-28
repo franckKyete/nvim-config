@@ -26,6 +26,7 @@ vim.opt.backup = false
 vim.opt.writebackup = false
 vim.opt.swapfile = false
 vim.opt.backupcopy = "yes"
+vim.opt.belloff = "esc"
 
 -- local o = vim.o
 -- o.cursorlineopt ='both' -- to enable cursorline!

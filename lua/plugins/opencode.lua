@@ -9,21 +9,41 @@ return {
             { "folke/snacks.nvim", opts = { input = {}, picker = {}, terminal = {} } },
         },
         config = function()
+            local opencode_cmd = "opencode"
+            ---@type snacks.terminal.Opts
+            local terminal_opts = {
+                win = { position = "right", enter = false },
+            }
+
             ---@type opencode.Opts
             vim.g.opencode_opts = {
-                -- Your configuration, if any — see `lua/opencode/config.lua`, or "goto definition".
+                server = {
+                    -- opencode.nvim 0.11+ no longer bundles a terminal manager;
+                    -- use snacks.terminal so the toggle below controls the same window.
+                    start = function()
+                        require("snacks.terminal").open(opencode_cmd, terminal_opts)
+                    end,
+                },
             }
 
             -- Required for `opts.events.reload`.
             vim.o.autoread = true
 
             -- Recommended/example keymaps.
-            vim.keymap.set({ "n", "x" }, "<leader>aa", function() require("opencode").ask("@this: ", { submit = true }) end,
+            vim.keymap.set({ "n", "x" }, "<leader>aa", function() require("opencode").ask("@this: ") end,
                 { desc = "Ask opencode" })
             vim.keymap.set({ "n", "x" }, "<leader>ax", function() require("opencode").select() end,
                 { desc = "Execute opencode action…" })
-            vim.keymap.set({ "n", "t" }, "<leader>at", function() require("opencode").toggle() end,
-                { desc = "Toggle opencode" })
+
+            vim.keymap.set("n", "<leader>at", function()
+                require("snacks.terminal").toggle(opencode_cmd, terminal_opts)
+            end, { desc = "Toggle opencode" })
+
+            -- Avoid <leader> in terminal mode: Neovim would wait `timeoutlen` on
+            -- every <Space> typed into the TUI looking for mappings.
+            vim.keymap.set("t", "<C-.>", function()
+                require("snacks.terminal").toggle(opencode_cmd, terminal_opts)
+            end, { desc = "Toggle opencode" })
 
             vim.keymap.set({ "n", "x" }, "<leader>ar", function() return require("opencode").operator("@this ") end,
                 { expr = true, desc = "Add range to opencode" })
